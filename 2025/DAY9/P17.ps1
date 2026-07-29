@@ -5,7 +5,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)
   [int]$STRING_COUNT = $FILE_CONTENT.count
@@ -47,6 +47,14 @@ function area_finder([array]$X, [array]$Y, [int]$STRING_COUNT) {
   return $SUM, $GOAL_ARR
 }
 
-[array]$X, [array]$Y, [int]$STRING_COUNT = file_parser
-[int64]$SUM, [array]$GOAL_ARR = area_finder -X $X -Y $Y -STRING_COUNT $STRING_COUNT
-Write-Host "${GREEN}The largest area is: $SUM with rectangle: 'X:$($GOAL_ARR[0]),Y:$($GOAL_ARR[1])' - 'X:$($GOAL_ARR[2]),Y:$($GOAL_ARR[3])'${RESET}"
+[array]$X, [array]$Y, [int]$STRING_COUNT = file_parser -FILE_NAME $FILE_NAME
+
+[int64]$SUM, [array]$GOAL_ARR = area_finder -X $X `
+  -Y $Y `
+  -STRING_COUNT $STRING_COUNT
+
+Write-Host "${GREEN}The largest area is: $SUM 
+Rectangle coordinates is: 
+'X1:$($GOAL_ARR[0]),Y1:$($GOAL_ARR[1])'
+'X2:$($GOAL_ARR[2]),Y2:$($GOAL_ARR[3])'
+${RESET}"

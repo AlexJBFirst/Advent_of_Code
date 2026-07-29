@@ -6,7 +6,7 @@ Param(
 [string]$RESET = "`e[0m"
 [int64]$SUM = 0
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [array]$RANGEs = @()
   [array]$IDs = @() 
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
@@ -33,10 +33,12 @@ function fresh_checker([array]$RANGEs, [Int64]$ID) {
   }
 }
 
-[array]$RANGEs, [array]$IDs = file_parser
+[array]$RANGEs, [array]$IDs = file_parser -FILE_NAME $FILE_NAME
 
 foreach ($ID in $IDs) {
-  [bool]$TEST = fresh_checker -ID $ID -RANGEs $RANGEs
+  [bool]$TEST = fresh_checker -ID $ID `
+    -RANGEs $RANGEs
+
   if ($TEST -eq $true) { $SUM++ }
 }
 

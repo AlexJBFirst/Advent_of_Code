@@ -5,7 +5,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)
   return $FILE_CONTENT
@@ -40,8 +40,10 @@ function beam_counter([array]$FILE_CONTENT) {
   return $beams
 }
 
-[array]$FILE_CONTENT = file_parser
+[array]$FILE_CONTENT = file_parser -FILE_NAME $FILE_NAME
+
 [array]$beams = beam_counter -FILE_CONTENT $FILE_CONTENT
+
 [Int64]$SUM = 0
 foreach ($beam in $beams) { $SUM += $beam }
 

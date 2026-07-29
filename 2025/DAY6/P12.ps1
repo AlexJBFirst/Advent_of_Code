@@ -5,7 +5,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function fileparser() {
+function fileparser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$TMP_PROBLEMS = @()
   foreach ($item in [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)) {
@@ -65,6 +65,9 @@ function math_solver([array]$INDEXES, [array]$TMP_PROBLEMS ) {
   return $SUM
 }
 
-[array]$INDEXES, [array]$TMP_PROBLEMS = fileparser
-[int64]$SUM = math_solver -INDEXES $INDEXES -TMP_PROBLEMS $TMP_PROBLEMS
-Write-Host "${GREEN} Grand total found by adding together all of the answers is: $SUM ${RESET}"
+[array]$INDEXES, [array]$TMP_PROBLEMS = fileparser -FILE_NAME $FILE_NAME
+
+[int64]$SUM = math_solver -INDEXES $INDEXES `
+  -TMP_PROBLEMS $TMP_PROBLEMS
+
+Write-Host "${GREEN}Grand total found by adding together all of the answers is: $SUM ${RESET}"

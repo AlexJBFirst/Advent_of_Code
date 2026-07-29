@@ -6,7 +6,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$TACHYON_MANIFOLD = @()
   foreach ($line in [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)) {
@@ -70,7 +70,8 @@ function beam_splitter([array]$TACHYON_MANIFOLD) {
   return $SUM
 }
 
-[array]$TACHYON_MANIFOLD = file_parser
+[array]$TACHYON_MANIFOLD = file_parser -FILE_NAME $FILE_NAME
+
 [int]$SUM = beam_splitter -TACHYON_MANIFOLD $TACHYON_MANIFOLD
 
 Write-Host "${GREEN}There are $SUM many times beam will split${RESET}"

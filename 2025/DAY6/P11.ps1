@@ -5,7 +5,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function fileparser() {
+function fileparser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH).Trim()
   [array]$MATH_PROBLEMS = @()
@@ -43,7 +43,8 @@ function math_solver([array]$MATH_PROBLEMS) {
   return $SUM
 }
 
-[array]$MATH_PROBLEMS = fileparser
+[array]$MATH_PROBLEMS = fileparser -FILE_NAME $FILE_NAME
+
 [int64]$SUM = math_solver -MATH_PROBLEMS $MATH_PROBLEMS
 
 Write-Host "${GREEN}Grand total found by adding together all of the answers is: $SUM${RESET}"

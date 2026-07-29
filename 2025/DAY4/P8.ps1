@@ -6,7 +6,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)
   [array]$LARGE_GRID = @()
@@ -31,7 +31,7 @@ function file_parser() {
   return $LARGE_GRID
 }
 
-function roll_finder() {
+function roll_finder([array]$LARGE_GRID) {
   [int]$COUNTER = 0
   [array]$ROLLS_INDEXES = @()
   [int]$LARGE_GRID_count = $LARGE_GRID.count
@@ -76,7 +76,7 @@ function roll_finder() {
   return $COUNTER
 }
 
-function draw() {
+function draw([array]$LARGE_GRID) {
   foreach ($row in $LARGE_GRID) {
     foreach ($element in $row) {
       if ($element -eq 0) {
@@ -85,18 +85,24 @@ function draw() {
       }
       Write-host "@" -NoNewline -ForegroundColor GREEN
     }
-    ""
+    Write-Host ""
   }
 }
 
-[array]$LARGE_GRID = file_parser
-while ($TMP_SUM -ne 0) {
-  if ($DRAW_TO_TERMINAL -eq $true) { draw; "" }
+[array]$LARGE_GRID = file_parser -FILE_NAME $FILE_NAME
 
-  [int]$TMP_SUM = roll_finder
+while ($TMP_SUM -ne 0) {
+  if ($DRAW_TO_TERMINAL -eq $true) { 
+    draw -LARGE_GRID $LARGE_GRID
+    Write-Host "" 
+  }
+
+  [int]$TMP_SUM = roll_finder -LARGE_GRID $LARGE_GRID
   $SUM += $TMP_SUM
 }
 
-if ($DRAW_TO_TERMINAL -eq $true) { draw }
+if ($DRAW_TO_TERMINAL -eq $true) { 
+  draw -LARGE_GRID $LARGE_GRID
+}
 
 Write-Host "${GREEN}There are $SUM rolls of paper can be accessed by a forklift${RESET}"

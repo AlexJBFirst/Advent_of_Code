@@ -6,7 +6,7 @@ Param(
 [string]$RESET = "`e[0m"
 [int64]$SUM = 0
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$RANGEs = @()
   foreach ($string in [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)) {
@@ -45,9 +45,12 @@ function merger([array]$RANGEs) {
   return $MERGED
 }
 
-[array]$RANGEs = file_parser
+[array]$RANGEs = file_parser -FILE_NAME $FILE_NAME
+
 $RANGES = $RANGEs | Sort-Object -Property { $_[0][0] }
+
 [array]$MERGED = merger -RANGES $RANGES
+
 foreach ($item in $MERGED) {
   [int64]$item_0 = $item[0]
   [int64]$item_1 = $item[1]

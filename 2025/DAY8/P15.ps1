@@ -6,7 +6,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)
   [int]$STRING_COUNT = $FILE_CONTENT.Count
@@ -110,8 +110,15 @@ function link_finder([System.Object]$SORTED_MAP, [int]$SELECTOR) {
   return $SUM
 }
 
-[array]$X, [array]$Y, [array]$Z, [int]$STRING_COUNT = file_parser
-[System.Object]$SORTED_MAP = euclid_dist_solver -X $X -Y $Y -Z $Z -STRING_COUNT $STRING_COUNT -SELECTOR $SELECTOR
-[int64]$SUM = link_finder -SORTED_MAP $SORTED_MAP -SELECTOR $SELECTOR
+[array]$X, [array]$Y, [array]$Z, [int]$STRING_COUNT = file_parser -FILE_NAME $FILE_NAME
+
+[System.Object]$SORTED_MAP = euclid_dist_solver -X $X `
+  -Y $Y `
+  -Z $Z `
+  -STRING_COUNT $STRING_COUNT `
+  -SELECTOR $SELECTOR
+
+[int64]$SUM = link_finder -SORTED_MAP $SORTED_MAP `
+  -SELECTOR $SELECTOR
 
 Write-Host "${GREEN}Sum is: $SUM, after multiply together the sizes of the three largest circuits of $SELECTOR junction boxes pairs which are closest together.${RESET}"

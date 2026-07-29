@@ -5,7 +5,7 @@ Param(
 [string]$GREEN = "`e[32m"
 [string]$RESET = "`e[0m"
 
-function file_parser() {
+function file_parser([String]$FILE_NAME) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)
   [int]$STRING_COUNT = $FILE_CONTENT.Count
@@ -24,7 +24,7 @@ function euclid_dist_solver([array]$X, [array]$Y, [array]$Z, [int]$STRING_COUNT)
   [int64]$Termial = ($STRING_COUNT * ($STRING_COUNT + 1)) / 2 - $STRING_COUNT
   [System.Object]$Initializator_of_value_tuple = [System.ValueTuple[int64, string, string, int, int][]]::new($Termial)
   [System.Object]$Distances = [System.Collections.Generic.List[[System.ValueTuple[int64, string, string, int, int]]]]::new($Initializator_of_value_tuple)
-  [System.Object]$Value_Tuple = [System.ValueTuple]::Create([int64]0,[string]'',[string]'',[int]0,[int]0)
+  [System.Object]$Value_Tuple = [System.ValueTuple]::Create([int64]0, [string]'', [string]'', [int]0, [int]0)
   [int]$Distances_index = 0
   [int]$a_goal = $STRING_COUNT - 1
   for ($a = 0; $a -lt $a_goal; $a++) {
@@ -57,7 +57,7 @@ function link_finder([System.Object]$SORTED_MAP, [int]$STRING_COUNT, [int]$SORTE
   [hashtable]$LINKED_CIRCUIT = @{}
   [hashtable]$INDEXES = @{}
   [System.Object]$LINK = $SORTED_MAP[0]
-  [int]$LINKS=2
+  [int]$LINKS = 2
   $LINKED_CIRCUIT[$LINK.item2] = 1
   $LINKED_CIRCUIT[$LINK.item3] = 1
   while ($LINKS -ne $STRING_COUNT) {
@@ -75,7 +75,8 @@ function link_finder([System.Object]$SORTED_MAP, [int]$STRING_COUNT, [int]$SORTE
         $LINKED_CIRCUIT[$LINK_1] = 1
         $INDEXES[$a] = $a
         break
-      } elseif ($LINKED_CIRCUIT[$LINK_1]) {
+      }
+      elseif ($LINKED_CIRCUIT[$LINK_1]) {
         $LINKED_CIRCUIT[$LINK_0] = 1
         $INDEXES[$a] = $a
         break
@@ -88,9 +89,17 @@ function link_finder([System.Object]$SORTED_MAP, [int]$STRING_COUNT, [int]$SORTE
   return $SORTED_MAP[$a].item4, $SORTED_MAP[$a].item5
 }
 
-[array]$X, [array]$Y, [array]$Z, [int]$STRING_COUNT = file_parser
-[System.Object]$SORTED_MAP, [int]$SORTED_MAP_count = euclid_dist_solver -X $X -Y $Y -Z $Z -STRING_COUNT $STRING_COUNT
-[int]$X_a, [int]$X_b = link_finder -SORTED_MAP $SORTED_MAP -STRING_COUNT $STRING_COUNT -SORTED_MAP_count $SORTED_MAP_count
+[array]$X, [array]$Y, [array]$Z, [int]$STRING_COUNT = file_parser -FILE_NAME $FILE_NAME
+
+[System.Object]$SORTED_MAP, [int]$SORTED_MAP_count = euclid_dist_solver -X $X `
+  -Y $Y `
+  -Z $Z `
+  -STRING_COUNT $STRING_COUNT
+
+[int]$X_a, [int]$X_b = link_finder -SORTED_MAP $SORTED_MAP `
+  -STRING_COUNT $STRING_COUNT `
+  -SORTED_MAP_count $SORTED_MAP_count
+
 [int64]$SUM = $X_a * $X_b
 
 Write-Host "${GREEN}Multiplication of X coordinates results in: $SUM.${RESET}"
