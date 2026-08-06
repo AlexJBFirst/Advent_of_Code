@@ -1,45 +1,54 @@
+[CmdletBinding()]
 Param(
-  [Parameter(ValueFromPipeline, Position = 0)][String]$FILE_NAME
+    [Parameter(ValueFromPipeline, Position = 0)][String]$FILE_NAME
 )
 
-[string]$GREEN = "`e[32m"
-[string]$RESET = "`e[0m"
-[int64]$SUM = 0
 
-function file_parser([String]$FILE_NAME) {
-  [array]$RANGEs = @()
-  [array]$IDs = @() 
-  [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
-  
-  foreach ($string in [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)) {
-    if ($string -match '^\d+-\d+') {
-      [int64]$MIN, [int64]$MAX = $string -split "-"
-      $RANGEs += , @($MIN, $MAX)
-      continue
+function file_parser(
+    [String]$FILE_NAME
+) {
+    [array]$RANGEs = @()
+    [array]$IDs = @()
+    [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
+    foreach ($string in [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)) {
+        if ($string -match '^\d+-\d+') {
+            [int64]$MIN, [int64]$MAX = $string -split "-"
+            $RANGEs += , @($MIN, $MAX)
+            continue
+        }
+        elseif ($string -eq '') {
+            continue
+        }
+
+        $IDs += [int64]$string
     }
-    elseif ('' -eq $string) { continue }
 
-    $IDs += [int64]$string
-  }
-  
-  return $RANGEs, $IDs
+    $RANGEs, $IDs
 }
 
-function fresh_checker([array]$RANGEs, [Int64]$ID) {
-  foreach ($RANGE in $RANGEs) {
-    [int64]$RANGE_0 = $RANGE[0]
-    [int64]$RANGE_1 = $RANGE[1]
-    if ($ID -le $RANGE_1 -and $ID -ge $RANGE_0) { return $true }
-  }
+
+function fresh_checker(
+    [array]$RANGEs,
+    [Int64]$ID
+) {
+    foreach ($RANGE in $RANGEs) {
+        [int64]$RANGE_0 = $RANGE[0]
+        [int64]$RANGE_1 = $RANGE[1]
+        if ($ID -le $RANGE_1 -and $ID -ge $RANGE_0) {
+            $true
+        }
+    }
 }
 
+
+[int64]$SUM = 0
 [array]$RANGEs, [array]$IDs = file_parser -FILE_NAME $FILE_NAME
 
 foreach ($ID in $IDs) {
-  [bool]$TEST = fresh_checker -ID $ID `
-    -RANGEs $RANGEs
-
-  if ($TEST -eq $true) { $SUM++ }
+    [bool]$TEST = fresh_checker -ID $ID -RANGEs $RANGEs
+    if ($TEST -eq $true) {
+        $SUM++
+    }
 }
 
-Write-Host "${GREEN}There are $SUM available fresh ingredients${RESET}"
+Write-Host "There are $SUM available fresh ingredients" -ForegroundColor Green

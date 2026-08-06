@@ -1,12 +1,13 @@
+[CmdletBinding()]
 Param(
   [Parameter(ValueFromPipeline, Position = 0)][String]$FILE_NAME,
   [Parameter(ValueFromPipeline, Position = 1)][bool]$DRAW_TO_TERMINAL = $false
 )
 
-[string]$GREEN = "`e[32m"
-[string]$RESET = "`e[0m"
 
-function file_parser([String]$FILE_NAME) {
+function file_parser(
+  [String]$FILE_NAME
+) {
   [string]$ABSOLUTE_PATH = Resolve-Path $FILE_NAME
   [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)
   [array]$LARGE_GRID = @()
@@ -28,10 +29,13 @@ function file_parser([String]$FILE_NAME) {
     $LARGE_GRID += , $Symbol_array
   }
 
-  return $LARGE_GRID
+  $LARGE_GRID
 }
 
-function roll_finder([array]$LARGE_GRID) {
+
+function roll_finder(
+  [array]$LARGE_GRID
+) {
   [int]$COUNTER = 0
   [array]$ROLLS_INDEXES = @()
   [int]$LARGE_GRID_count = $LARGE_GRID.count
@@ -44,22 +48,33 @@ function roll_finder([array]$LARGE_GRID) {
     [int]$a_bottom_row_index = $a + 1
     for ($b = 0; $b -lt $LARGE_GRID_a_count; $b++) {
       [int]$LARGE_GRID_a_b = $LARGE_GRID_a[$b]
-      if ($LARGE_GRID_a_b -eq 0) { continue }
-      
+      if ($LARGE_GRID_a_b -eq 0) {
+        continue
+      }
+
       [int]$ROLL_COUNT = 0
       [int]$b_left_index = $b - 1
       [int]$b_right_index = $b + 1
       for ($c = $a_up_row_index; $c -le $a_bottom_row_index; $c++) {
-        if ($c -lt 0 -or $c -gt $LARGE_GRID_count_1) { continue }
+        if ($c -lt 0 -or $c -gt $LARGE_GRID_count_1) {
+          continue
+        }
 
         for ($d = $b_left_index; $d -le $b_right_index; $d++) {
-          if ($d -lt 0 -or ($c -eq $a -and $b -eq $d) -or $d -gt $LARGE_GRID_a_count_1) { continue }
-          
+          [bool]$TEST1 = $d -lt 0
+          [bool]$TEST2 = $c -eq $a -and $b -eq $d
+          [bool]$TEST3 = $d -gt $LARGE_GRID_a_count_1
+          if ($TEST1 -or $TEST2 -or $TEST3) {
+            continue
+          }
+
           [int]$LARGE_GRID_c_d = $LARGE_GRID[$c][$d]
-          if ($LARGE_GRID_c_d -eq 1) { $ROLL_COUNT++ }
+          if ($LARGE_GRID_c_d -eq 1) {
+            $ROLL_COUNT++
+          }
         }
       }
-      
+
       if ($ROLL_COUNT -lt 4) {
         $COUNTER++
         $ROLLS_INDEXES += , @($a, $b)
@@ -73,36 +88,50 @@ function roll_finder([array]$LARGE_GRID) {
     $LARGE_GRID[$INDEX0][$INDEX1] = 0
   }
 
-  return $COUNTER
+  $COUNTER
 }
 
-function draw([array]$LARGE_GRID) {
+
+function draw(
+  [array]$LARGE_GRID
+) {
+  [char]$esc = 27
+  [string]$GREEN = '[32m'
+  [string]$RED = '[31m'
+  [string]$RESET = '[0m'
   foreach ($row in $LARGE_GRID) {
+    [System.Text.StringBuilder]$sb = [System.Text.StringBuilder]::new()
     foreach ($element in $row) {
-      if ($element -eq 0) {
-        Write-host "." -NoNewline -ForegroundColor RED
+      if ($element -eq '') {
+        [string]$DOT = "$esc$RED.$esc$RESET"
+        [void]$sb.Append($dot)
         continue
       }
-      Write-host "@" -NoNewline -ForegroundColor GREEN
+
+      [string]$AT = "$esc$GREEN@$esc$RESET"
+      [void]$sb.Append($AT)
     }
-    Write-Host ""
+
+    Write-Host "$sb"
   }
+
+  Write-Host ""
 }
+
 
 [array]$LARGE_GRID = file_parser -FILE_NAME $FILE_NAME
 
 while ($TMP_SUM -ne 0) {
-  if ($DRAW_TO_TERMINAL -eq $true) { 
+  if ($DRAW_TO_TERMINAL -eq $true) {
     draw -LARGE_GRID $LARGE_GRID
-    Write-Host "" 
   }
 
   [int]$TMP_SUM = roll_finder -LARGE_GRID $LARGE_GRID
   $SUM += $TMP_SUM
 }
 
-if ($DRAW_TO_TERMINAL -eq $true) { 
+if ($DRAW_TO_TERMINAL -eq $true) {
   draw -LARGE_GRID $LARGE_GRID
 }
 
-Write-Host "${GREEN}There are $SUM rolls of paper can be accessed by a forklift${RESET}"
+Write-Host "There are $SUM rolls of paper can be accessed by a forklift" -ForegroundColor Green
