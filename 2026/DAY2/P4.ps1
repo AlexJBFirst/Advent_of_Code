@@ -49,29 +49,29 @@ begin {
         [int]$Waypoint_position = 1
         [array]$PROGRAM_Table_keys = $PROGRAM_Table.Keys
         [int]$PROGRAM_Table_keys_count = $PROGRAM_Table_keys.Count
-        :main while($true){
+        :main while ($true) {
             $STORED_KEY = $null
             $MAX_DISTANCE = 0
             foreach ($key in $PROGRAM_Table_keys) {
-                if ($PROGRAM_Table[$key] -le 0){
+                if ($PROGRAM_Table[$key] -le 0) {
                     $Exit_goal++
-                    if ($Exit_goal -eq $PROGRAM_Table_keys_count){
+                    if ($Exit_goal -eq $PROGRAM_Table_keys_count) {
                         break main
                     }
 
                     continue
                 }
 
-                $Exit_goal=0
+                $Exit_goal = 0
                 $Current_waypoint = $WAYPOINTS_Steps[$key]
                 if ($Current_waypoint -gt $Waypoint_position) {
                     $DISTANCE = $Current_waypoint - $Waypoint_position
                 }
                 else {
-                    $DISTANCE = $STEP - 1 + ($Current_waypoint - $Waypoint_position)
+                    $DISTANCE = $STEP - 1 + $Current_waypoint - $Waypoint_position
                 }
 
-                if ($DISTANCE -gt $MAX_DISTANCE){
+                if ($DISTANCE -gt $MAX_DISTANCE) {
                     $MAX_DISTANCE = $DISTANCE
                     $STORED_KEY = $key
                 }

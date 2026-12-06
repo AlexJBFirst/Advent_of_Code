@@ -18,7 +18,7 @@ param (
 #$PROGRAM - Programs 'roygbv', 'vbgyor', 'vvvvvv', 'obbvb'
 
 
-begin{
+begin {
     if ($CHECK_SECOND_METHOD -eq $false) {
         function distance_solver(
             [string]$WAYPOINTS_FILE_NAME,
@@ -87,7 +87,7 @@ begin{
                     $DISTANCE_TRAVELED += $Current_waypoint - $LAST_WAYPOINT
                 }
                 else {
-                    $DISTANCE_TRAVELED += $STEP + ($Current_waypoint - $LAST_WAYPOINT) - 1
+                    $DISTANCE_TRAVELED += $STEP + $Current_waypoint - $LAST_WAYPOINT - 1
                 }
 
                 $LAST_WAYPOINT = $Current_waypoint
@@ -104,7 +104,7 @@ begin{
 }
 
 
-process{
+process {
     [hashtable]$distance_solver_args = @{
         WAYPOINTS_FILE_NAME = $WAYPOINTS_FILE_NAME
         PROGRAM             = $PROGRAM
