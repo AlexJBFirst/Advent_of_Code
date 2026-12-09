@@ -8,7 +8,8 @@ begin {
     function file_parser(
         [string]$FILE_NAME
     ) {
-        [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($FILE_NAME)
+        [string]$ABSOLUTE_PATH_TO_FILE = Resolve-Path $FILE_NAME
+        [array]$FILE_CONTENT = [System.IO.File]::ReadAllLines($ABSOLUTE_PATH_TO_FILE)
         [int]$ELEMENT_COUNT = $FILE_CONTENT.count
         [hashtable]$MAP = @{}
         [hashtable]$MAP_L90 = @{}
