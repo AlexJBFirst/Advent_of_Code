@@ -100,7 +100,7 @@ begin {
         for ([int]$BUTTONidx = 0; $BUTTONidx -lt $BUTTONS_COUNT; $BUTTONidx++) {
             [string]$BUTTON = $BUTTONS[$BUTTONidx]
             [int]$NUM = microwave_screen_pc -NUM $START_NUM -BUTTON $BUTTON
-            if (-not $CACHE[$NUM]){
+            if (-not $CACHE[$NUM]) {
                 $CACHE[$NUM] = 1
                 $NUMs[$NUM] = 1
             }
@@ -112,11 +112,11 @@ begin {
 process {
     [array]$BUTTONS, [int]$BUTTONS_COUNT = file_parser -FILE_NAME $FILE_NAME
     [hashtable]$CACHE = @{}
-    [hashtable]$NUMs = @{0 = 0}
+    [hashtable]$NUMs = @{0 = 0 }
     [int]$NUM = 0
     [int]$NUMs_Keys_Count = $NUMs.Keys.Count
-    while ($NUMs_Keys_Count -gt 0){
-        foreach ($NUM in $NUMs.Keys){
+    while ($NUMs_Keys_Count -gt 0) {
+        foreach ($NUM in $NUMs.Keys) {
             break
         }
 
@@ -126,10 +126,10 @@ process {
     }
 
     [int]$SUM = 0
-    foreach ($NUM in $CACHE.Keys){
+    foreach ($NUM in $CACHE.Keys) {
         $SUM += $NUM
     }
 
     Write-Host ( "The sum of every number reachable" +
-    "in at most three button presses is $SUM" ) -ForegroundColor Green
+        "in at most three button presses is $SUM" ) -ForegroundColor Green
 }

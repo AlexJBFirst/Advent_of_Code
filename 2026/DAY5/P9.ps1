@@ -120,10 +120,10 @@ begin {
 
         for ([int]$a = 0; $a -lt $GOAL; $a++) {
             [hashtable]$recursion_args = @{
-                GOAL      = $GOAL
-                STOP      = $STOP
-                START     = $START + 1
-                NUM       = "$NUM$a"
+                GOAL  = $GOAL
+                STOP  = $STOP
+                START = $START + 1
+                NUM   = "$NUM$a"
             }
 
             recursion @recursion_args
@@ -136,9 +136,9 @@ begin {
         [int]$BASE_NUMBER = 3
     ) {
         [hashtable]$recursion_args = @{
-            GOAL      = $BUTTONS_COUNT
-            STOP      = $BASE_NUMBER
-            START     = [int]0
+            GOAL  = $BUTTONS_COUNT
+            STOP  = $BASE_NUMBER
+            START = [int]0
         }
 
         $PATTERNS = recursion @recursion_args
