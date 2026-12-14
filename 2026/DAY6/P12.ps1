@@ -205,7 +205,7 @@ begin {
         [array]$FIRST_IDs,
         [int]$LAST_ID,
         [int]$ID_COORDINATES_TO_FIND
-    ){
+    ) {
         [int]$FIRST_ID = 0
         [int]$INITIAL_CHECK1 = $INIT_COORDINATE_ID3[1] - $INIT_COORDINATE_ID1[1]
         [int]$INITIAL_CHECK2 = $INIT_COORDINATE_ID2[1] - $INIT_COORDINATE_ID1[1]
@@ -288,9 +288,10 @@ begin {
                 continue
             }
 
-            if ($INVERTED -eq $true){
+            if ($INVERTED -eq $true) {
                 [int]$Y, [int]$X = $IDs_on_grid[$ID_COORDINATES_TO_FIND]
-            }else{
+            }
+            else {
                 [int]$X, [int]$Y = $IDs_on_grid[$ID_COORDINATES_TO_FIND]
             }
 
@@ -307,12 +308,12 @@ begin {
 process {
     [hashtable]$LIGHTS, [array]$FIRST_IDs, [int]$LAST_ID = file_parse -FILE_NAME $FILE_NAME
     [hashtable]$id_checker_args = @{
-        INIT_COORDINATE_ID1 = @(47, 30)
-        INIT_COORDINATE_ID2 = @(29, 59)
-        INIT_COORDINATE_ID3 = @(56, 35)
-        LIGHTS = $LIGHTS
-        FIRST_IDs = $FIRST_IDs
-        LAST_ID = $LAST_ID
+        INIT_COORDINATE_ID1    = @(47, 30)
+        INIT_COORDINATE_ID2    = @(29, 59)
+        INIT_COORDINATE_ID3    = @(56, 35)
+        LIGHTS                 = $LIGHTS
+        FIRST_IDs              = $FIRST_IDs
+        LAST_ID                = $LAST_ID
         ID_COORDINATES_TO_FIND = 2026
     }
 
