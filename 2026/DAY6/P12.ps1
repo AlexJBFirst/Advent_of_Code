@@ -6,7 +6,7 @@ param (
 
 
 begin {
-    function file_parse(
+    function file_parser(
         [string]$FILE_NAME
     ) {
         [string]$ABSOLUTE_PATH_FO_FILE = Resolve-Path $FILE_NAME
