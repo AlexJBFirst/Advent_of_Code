@@ -2,6 +2,7 @@
 param (
     [Parameter(ValueFromPipeline, Position = 0)][String]$FILE_NAME
 )
+#Run with -Debug option to enable verbose output
 
 
 begin {
@@ -212,8 +213,13 @@ begin {
         [int]$INITIAL_CHECK4 = $INIT_COORDINATE_ID3[0] - $INIT_COORDINATE_ID1[0]
         [int]$INITIAL_CHECK5 = $INIT_COORDINATE_ID3[0] - $INIT_COORDINATE_ID2[0]
         [int]$INITIAL_CHECK6 = $INIT_COORDINATE_ID1[0] - $INIT_COORDINATE_ID2[0]
+        Write-Debug (
+            "`nInitial ID - 1 coordinates - $INIT_COORDINATE_ID1;`n" +
+            "Initial ID - 2 coordinates - $INIT_COORDINATE_ID2;`n" +
+            "Initial ID - 3 coordinates - $INIT_COORDINATE_ID3`n"
+        )
         foreach ($FIRST_ID in $FIRST_IDs) {
-            Write-Host "--->>> Checking... $FIRST_ID <<<---" -ForegroundColor Yellow
+            Write-Host "--->>> Checking corner... ID - $FIRST_ID <<<---" -ForegroundColor Yellow
             [hashtable]$middle_light_solver_args = @{
                 LIGHTS   = $LIGHTS
                 FIRST_ID = $FIRST_ID
@@ -226,15 +232,20 @@ begin {
             [array]$GUESSID2 = $IDs_on_grid[2]
             [array]$GUESSID3 = $IDs_on_grid[3]
             [array]$SWAPGUESID1 = @($GUESSID1[1], $GUESSID1[0])
-            [array]$SWAPGUESID2 = @($GUESSID2[1], $GUESSID1[0])
-            [array]$SWAPGUESID3 = @($GUESSID3[1], $GUESSID1[0])
+            [array]$SWAPGUESID2 = @($GUESSID2[1], $GUESSID2[0])
+            [array]$SWAPGUESID3 = @($GUESSID3[1], $GUESSID3[0])
             [int]$CHECK1 = $GUESSID3[1] - $GUESSID1[1]
             [int]$SWAP_CHECK1 = $SWAPGUESID3[1] - $SWAPGUESID1[1]
+            Write-Debug ("Guesed  ID - 1 coordinates - $GUESSID1")
+            Write-Debug ("Swapped ID - 1 coordinates - $SWAPGUESID1")
             if ($CHECK1 -ne $INITIAL_CHECK1) {
+                Write-Debug "CHECK 1 - Failed, maybe we have swapped coordinates"
                 if ($SWAP_CHECK1 -ne $INITIAL_CHECK1) {
+                    Write-Debug 'No we don`t, CHECK 1 - FAILED'
                     continue
                 }
 
+                [bool]$INVERTED = $true
                 $ID1 = $SWAPGUESID1
                 [int]$CHECK2 = $SWAPGUESID2[1] - $SWAPGUESID1[1]
                 [int]$CHECK3 = $SWAPGUESID2[1] - $SWAPGUESID3[1]
@@ -243,6 +254,7 @@ begin {
                 [int]$CHECK6 = $SWAPGUESID1[0] - $SWAPGUESID2[0]
             }
             else {
+                [bool]$INVERTED = $false
                 $ID1 = $GUESSID1
                 [int]$CHECK2 = $GUESSID2[1] - $GUESSID1[1]
                 [int]$CHECK3 = $GUESSID2[1] - $GUESSID3[1]
@@ -252,26 +264,36 @@ begin {
             }
 
             if ($CHECK2 -ne $INITIAL_CHECK2) {
+                Write-Debug "CHECK 2 - FAILED"
                 continue
             }
 
             if ($CHECK3 -ne $INITIAL_CHECK3) {
+                Write-Debug "CHECK 3 - FAILED"
                 continue
             }
 
             if ($CHECK4 -ne $INITIAL_CHECK4) {
+                Write-Debug "CHECK 4 - FAILED"
                 continue
             }
 
             if ($CHECK5 -ne $INITIAL_CHECK5) {
+                Write-Debug "CHECK 5 - FAILED"
                 continue
             }
 
             if ($CHECK6 -ne $INITIAL_CHECK6) {
+                Write-Debug "CHECK 6 - FAILED"
                 continue
             }
 
-            [int]$X, [int]$Y = $IDs_on_grid[$ID_COORDINATES_TO_FIND]
+            if ($INVERTED -eq $true){
+                [int]$Y, [int]$X = $IDs_on_grid[$ID_COORDINATES_TO_FIND]
+            }else{
+                [int]$X, [int]$Y = $IDs_on_grid[$ID_COORDINATES_TO_FIND]
+            }
+
             $X = $X + ($INIT_COORDINATE_ID1[0] - $ID1[0])
             $Y = $Y + ($INIT_COORDINATE_ID1[1] - $ID1[1])
             break
