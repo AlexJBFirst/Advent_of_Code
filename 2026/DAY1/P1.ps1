@@ -10,10 +10,10 @@ Param(
 [Int64]$COUNT = 1
 
 foreach ($line in [System.IO.File]::ReadAllLines($ABSOLUTE_PATH)){
-    $IDs[$line] += 1
+    [int]$IDs[$line] += 1
 }
 
-$Wanted_IDs = ($IDs.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 3).Key
+[array]$Wanted_IDs = ($IDs.GetEnumerator() | Sort-Object Value -Descending | Select-Object -First 3).Key
 
 foreach ($line in $Wanted_IDs){
     $COUNT *= $line
